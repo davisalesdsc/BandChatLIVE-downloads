@@ -43,6 +43,7 @@ jobs:
             label: Intel2010-2012
             models: "ggml-base-q8_0.bin"
             extra: "-DTAV_INTEL_ANTIGO=ON"
+            minos: "10.15"
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: write     # rascunho de teste (passo no fim)
@@ -117,6 +118,9 @@ jobs:
           for b in out/*; do codesign --verify --deep --strict "$b"; done
 
       - name: Montar o .pkg
+        env:
+          MIN_OS: ${{ matrix.minos || '11.0' }}
+          MIN_OS_TXT: ${{ matrix.minos == '10.15' && '10.15 (Catalina)' || '11' }}
         run: |
           VERSION="$(tr -d '[:space:]' < VERSAO)"
           echo "VERSION=$VERSION" >> $GITHUB_ENV
