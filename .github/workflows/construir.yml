@@ -8,6 +8,10 @@ on:
       ref:
         description: "Branch, tag ou commit do codigo (davisalesdsc/BandChatLIVE)"
         default: main
+      publicar:
+        description: "Publicar na Release v<VERSAO> (desmarque para só gerar os instaladores de teste)"
+        type: boolean
+        default: true
 
 env:
   BUILD_TYPE: Release
@@ -61,6 +65,10 @@ jobs:
           cmake -S . -B build -G Xcode -DTAV_OSX_ARCH=${{ matrix.arch }} -DTAV_BUILD_TESTS=ON ${{ matrix.extra }}
       - name: Compilar
         run: cmake --build build --config $BUILD_TYPE --target BandChatLIVE_VST3 BandChatLIVE_AU BandChatLIVE_Standalone TavTests HostTest -- -quiet
+
+      - name: Símbolos de filesystem no binário (informativo)
+        if: matrix.minos == '10.13'
+        run: nm -u build/BandChatLIVE_artefacts/$BUILD_TYPE/VST3/BandChatLIVE.vst3/Contents/MacOS/BandChatLIVE | grep -i filesystem | head -20 || true
 
       - name: Modelos de voz (cache)
         uses: actions/cache@v4
@@ -168,7 +176,7 @@ jobs:
         with:
           name: Instalador-macOS-${{ matrix.label }}
           path: BandChatLIVE-*-macOS-*.pkg
-          retention-days: 1
+          retention-days: 2
 
 
   # ---------------------------------------------------------------------------
@@ -242,7 +250,7 @@ jobs:
         with:
           name: Instalador-Windows
           path: BandChatLIVE-*-Windows-Setup.exe
-          retention-days: 1
+          retention-days: 2
 
 
   # ---------------------------------------------------------------------------
@@ -282,6 +290,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   release:
+    if: inputs.publicar
     needs: [ macos, windows, linux ]
     runs-on: ubuntu-latest
     permissions:
