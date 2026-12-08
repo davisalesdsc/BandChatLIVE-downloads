@@ -37,6 +37,12 @@ jobs:
             runner: macos-15-intel
             label: Intel
             models: "ggml-base-q8_0.bin"
+          # Mac de 2010 a 2012 (Sandy/Ivy Bridge): tem AVX mas não AVX2
+          - arch: x86_64
+            runner: macos-15-intel
+            label: Intel2010-2012
+            models: "ggml-base-q8_0.bin"
+            extra: "-DTAV_INTEL_ANTIGO=ON"
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: write     # rascunho de teste (passo no fim)
@@ -51,7 +57,7 @@ jobs:
       - name: Configurar
         run: |
           sysctl -n machdep.cpu.brand_string || true
-          cmake -S . -B build -G Xcode -DTAV_OSX_ARCH=${{ matrix.arch }} -DTAV_BUILD_TESTS=ON
+          cmake -S . -B build -G Xcode -DTAV_OSX_ARCH=${{ matrix.arch }} -DTAV_BUILD_TESTS=ON ${{ matrix.extra }}
       - name: Compilar
         run: cmake --build build --config $BUILD_TYPE --target BandChatLIVE_VST3 BandChatLIVE_AU BandChatLIVE_Standalone TavTests HostTest -- -quiet
 
