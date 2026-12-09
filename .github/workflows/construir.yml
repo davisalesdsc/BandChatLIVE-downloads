@@ -66,9 +66,12 @@ jobs:
       - name: Compilar
         run: cmake --build build --config $BUILD_TYPE --target BandChatLIVE_VST3 BandChatLIVE_AU BandChatLIVE_Standalone TavTests HostTest -- -quiet
 
-      - name: Símbolos de filesystem no binário (informativo)
+      - name: Símbolos de filesystem no binário (informativo; deve ficar vazio)
         if: matrix.minos == '10.13'
-        run: nm -u build/BandChatLIVE_artefacts/$BUILD_TYPE/VST3/BandChatLIVE.vst3/Contents/MacOS/BandChatLIVE | grep -i filesystem | head -20 || true
+        run: |
+          nm -u build/BandChatLIVE_artefacts/$BUILD_TYPE/VST3/BandChatLIVE.vst3/Contents/MacOS/BandChatLIVE > simbolos.txt
+          if grep -q "__fs10filesystem" simbolos.txt; then echo "ainda usa std::filesystem (so existe no macOS 10.15+):"; grep "__fs10filesystem" simbolos.txt | head; exit 1; fi
+          echo "ok: sem std::filesystem"
 
       - name: Modelos de voz (cache)
         uses: actions/cache@v4
