@@ -72,6 +72,11 @@ jobs:
           nm -u build/BandChatLIVE_artefacts/$BUILD_TYPE/VST3/BandChatLIVE.vst3/Contents/MacOS/BandChatLIVE > simbolos.txt
           if grep -q "__fs10filesystem" simbolos.txt; then echo "ainda usa std::filesystem (so existe no macOS 10.15+):"; grep "__fs10filesystem" simbolos.txt | head; exit 1; fi
           echo "ok: sem std::filesystem"
+          # Mac de 2011 (Sandy Bridge) não tem AVX2, FMA nem F16C: uma só instrução dessas e o programa fecha
+          BIN=build/BandChatLIVE_artefacts/$BUILD_TYPE/VST3/BandChatLIVE.vst3/Contents/MacOS/BandChatLIVE
+          otool -tvV "$BIN" > codigo.txt
+          if grep -E -m5 "vcvtph2ps|vcvtps2ph|vfmadd|vfnmadd|vfmsub|vpermd|vpermq|vperm2i128|vpbroadcast|vgather|vpsllv|vpsrlv|vinserti128|vextracti128" codigo.txt; then echo "instruções que o Mac de 2011 não tem"; exit 1; fi
+          echo "ok: só AVX (sem AVX2, FMA, F16C)"
 
       - name: Modelos de voz (cache)
         uses: actions/cache@v4
