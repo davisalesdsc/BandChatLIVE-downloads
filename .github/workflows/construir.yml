@@ -12,6 +12,10 @@ on:
         description: "Publicar na Release v<VERSAO> (desmarque para só gerar os instaladores de teste)"
         type: boolean
         default: true
+      incluir_antigo:
+        description: "Publicar também o instalador Mac Intel antigo (se desmarcado, o que está na Release fica como está)"
+        type: boolean
+        default: false
 
 env:
   BUILD_TYPE: Release
@@ -315,6 +319,9 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Sem o Mac Intel antigo (ainda em teste)
+        if: ${{ !inputs.incluir_antigo }}
+        run: rm -f dist/*Intel2010-2012*
       - name: Release com os instaladores
         uses: softprops/action-gh-release@v2
         with:
